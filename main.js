@@ -4,6 +4,7 @@ player = {
         time: 0,
         hunger: 50,
         tierdness: 2 * 60,
+        skips: 0,
         state: 'in bed',
     },
     onYes: {},
@@ -65,6 +66,11 @@ function getNextQuestion(player) {
             player.onYes = {time: 20, hunger: -45, state: 'going to school'};
             player.onNo = {state: 'going to school'};
         }
+    }
+    if (player.stats.state == 'going to school') {
+        question = 'Go to school?';
+        player.onYes = {time: Math.max(25, player.stats.time - 60), state: 'lesson'};
+        player.onNo = {skips: 7, state: 'skiped'};
     }
     if (player.stats.time == 0 && (player.stats.state == 'in bed' || player.stats.tierdness == 0))
         question = 'You woke up. ' + question;
