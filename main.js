@@ -2,10 +2,11 @@ player = {
     stats: {
         day:  0,
         time: 0,
+        tierdness: 2 * 60,
         state: 'in bed',
     },
-    onYes: {time: 60},
-    onNo:  {time: 5}
+    onYes: {},
+    onNo:  {},
 }
 
 function formatTime(time) {
@@ -24,9 +25,29 @@ function formatTime(time) {
     return `${hours}:${('0'+minutes).slice(-2)} ${ampm}`
 }
 
+function boundStats(stats) {
+    if (stats.time >= 24 * 60)
+        day += 1;
+    stats.time %= 24 * 60;
+    stats.tierdness = Math.max(0, stats.tierdness);
+}
+
 function getNextQuestion(player) {
+    boundStats(player.stats);
     question = 'Unknown error';
-    question = `Time: ${formatTime(player.stats.time)}`;
+    if (player.stats.state == 'in bed') {
+        if (player.stats.tierdness == 0) {
+            player.stats.state = 'breakfast';
+        } else {
+            question = `It's ${formatTime(player.stats.time)}. Sleep 15 minutes more?`;
+            player.onYes = {time: 15, tierdness: -15};
+            player.onNo = {state: 'breakfast'}
+        }
+    }
+    if (player.stats.time == 0 && (player.stats.state == 'in bed' || player.stats.tierdness == 0))
+        question = 'You woke up. ' + question;
+    player.onYes.state = player.onYes.state || player.stats.state;
+    player.onNo.state = player.onNo.state || player.stats.state;
     return question
 }
 
@@ -37,12 +58,14 @@ function nextQuestion() {
 function onYes() {
     for (key in player.onYes)
         player.stats[key] += player.onYes[key];
+    player.stats.state = player.onYes.state;
     nextQuestion();
 }
 
 function onNo() {
     for (key in player.onNo)
         player.stats[key] += player.onNo[key];
+    player.stats.state = player.onNo.state;
     nextQuestion();
 }
 
