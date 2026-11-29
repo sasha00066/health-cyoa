@@ -110,6 +110,14 @@ function getNextQuestion(player) {
         player.onYes = {hunger: -35, tiredness: 20, state: 'going home'};
         player.onNo = {status: 'going home'};
     }
+    if (player.stats.state == 'going home') {  //  TODO: implemet outside
+        player.stats.state = 'dinner';
+    }
+    if (player.stats.state == 'dinner') {
+        question = 'Have a dinner?';
+        player.onYes = {hunger: -35, time: 25, state: 'homework'};
+        player.onNo = {state: 'homework'}
+    }
     if (player.stats.time == 0 && (player.stats.state == 'in bed' || player.stats.tiredness == 0))
         question = 'You woke up. ' + question;
     player.onYes.state = player.onYes.state || player.stats.state;
