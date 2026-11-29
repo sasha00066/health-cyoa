@@ -5,6 +5,7 @@ player = {
         hunger: 50,
         tierdness: 2 * 60,
         skips: 0,
+        stress: 15,
         state: 'in bed',
     },
     onYes: {},
@@ -35,6 +36,7 @@ function boundStats(stats) {
     stats.time %= 24 * 60;
     stats.tierdness = Math.max(0, stats.tierdness);
     stats.hunger = Math.max(0, Math.min(100, stats.hunger));
+    stats.stress = Math.max(0, Math.min(100, stats.stress));
 }
 
 function getNextQuestion(player) {
@@ -71,6 +73,34 @@ function getNextQuestion(player) {
         question = 'Go to school?';
         player.onYes = {time: Math.max(25, player.stats.time - 60), state: 'lesson'};
         player.onNo = {skips: 7, state: 'skiped'};
+    }
+    if (player.stats.state == 'lesson') {
+        question = 'Study in school?';
+        player.onYes = {
+            time: 8 * 60 - 15 - player.stats.time,
+            hunger: 40,
+            skips: Math.ceil((player.stats.time - 60) / 60),
+            state: 'lunch'
+        };
+        player.onNo = {state: 'lesson skip'};
+    }
+    if (player.stats.state == 'lesson skip') {
+        question = 'Sleep during lessons?';
+        player.onYes = {
+            time: 8 * 60 - 15 - player.stats.time,
+            tierdness: -(7 * 30 - 15 - player.stats.time),
+            hunger: 25,
+            skips: Math.max(Math.ceil((player.stats.time - 60) / 60) + 4, 7),
+            state: 'lunch'
+        };
+        player.onNo = {time: 8 * 60 - 15 - player.stats.time, stress: -30, hunger: 35, state: 'lunch games'};
+    }
+    if (player.stats.state == 'lunch' || player.stats.state == 'lunch games') {
+        question = 'Have a lunch at canteen?';
+        if (player.stats.state == 'lunch games')
+            question = 'You decided to play games on your phone under the desk. ' + question;
+        player.onYes = {hunger: -35, tierdness: 20, state: 'going home'};
+        player.onNo = {status: 'going home'};
     }
     if (player.stats.time == 0 && (player.stats.state == 'in bed' || player.stats.tierdness == 0))
         question = 'You woke up. ' + question;
