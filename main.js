@@ -61,6 +61,12 @@ function getNextQuestion(player) {
         player.onYes = {state: 'in bed'};
         player.onNo = {state: 'no game'};
     }
+    if (player.stats.state == 'no game') {
+        question = `You didn't start the game. Nothing happend. The main character is peacefully sleeping in bed.`;
+        question += makeEnding(player);
+        player.onNo.state = 'no game';
+        return question;
+    }
     if (player.stats.hunger == 100) {
         question = 'Your stomach starts to ache. You feel tired. Everything around starts to spin as you lose consciouness. ' +
                    'You were taken to the hospital due to starvation.';
