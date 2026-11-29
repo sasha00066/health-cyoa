@@ -3,7 +3,7 @@ player = {
         day:  0,
         time: 0,
         hunger: 50,
-        tierdness: 2 * 60,
+        tiredness: 2 * 60,
         skips: 0,
         stress: 15,
         state: 'in bed',
@@ -31,10 +31,10 @@ function formatTime(time) {
 function boundStats(stats) {
     if (stats.time >= 24 * 60) {
         stats.day += 1;
-        stats.tierdness += 8 * 30;
+        stats.tiredness += 8 * 30;
     }
     stats.time %= 24 * 60;
-    stats.tierdness = Math.max(0, stats.tierdness);
+    stats.tiredness = Math.max(0, stats.tiredness);
     stats.hunger = Math.max(0, Math.min(100, stats.hunger));
     stats.stress = Math.max(0, Math.min(100, stats.stress));
 }
@@ -43,7 +43,7 @@ function getNextQuestion(player) {
     boundStats(player.stats);
     question = 'Unknown error';
     if (player.stats.state == 'in bed') {
-        if (player.stats.tierdness == 0 || player.stats.time >= 60 + 30) {
+        if (player.stats.tiredness == 0 || player.stats.time >= 60 + 30) {
             if (player.stats.time >= 60 + 30) {
                 player.stats.state = 'skiped';
                 player.stats.skips += 7;
@@ -52,7 +52,7 @@ function getNextQuestion(player) {
                 player.stats.state = 'breakfast';
         } else {
             question = `It's ${formatTime(player.stats.time)}. Sleep 15 minutes more?`;
-            player.onYes = {time: 15, tierdness: -15};
+            player.onYes = {time: 15, tiredness: -15};
             player.onNo = {state: 'breakfast'}
         }
     }
@@ -88,7 +88,7 @@ function getNextQuestion(player) {
         question = 'Sleep during lessons?';
         player.onYes = {
             time: 8 * 60 - 15 - player.stats.time,
-            tierdness: -(7 * 30 - 15 - player.stats.time),
+            tiredness: -(7 * 30 - 15 - player.stats.time),
             hunger: 25,
             skips: Math.max(Math.ceil((player.stats.time - 60) / 60) + 4, 7),
             state: 'lunch'
@@ -99,10 +99,10 @@ function getNextQuestion(player) {
         question = 'Have a lunch at canteen?';
         if (player.stats.state == 'lunch games')
             question = 'You decided to play games on your phone under the desk. ' + question;
-        player.onYes = {hunger: -35, tierdness: 20, state: 'going home'};
+        player.onYes = {hunger: -35, tiredness: 20, state: 'going home'};
         player.onNo = {status: 'going home'};
     }
-    if (player.stats.time == 0 && (player.stats.state == 'in bed' || player.stats.tierdness == 0))
+    if (player.stats.time == 0 && (player.stats.state == 'in bed' || player.stats.tiredness == 0))
         question = 'You woke up. ' + question;
     player.onYes.state = player.onYes.state || player.stats.state;
     player.onNo.state = player.onNo.state || player.stats.state;
