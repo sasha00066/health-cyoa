@@ -1,16 +1,18 @@
 player = {
-    stats: {
+    base: {
         day:  0,
         time: 0,
         hunger: 50,
         tiredness: 2 * 60,
         skips: 0,
         stress: 15,
-        state: 'in bed',
+        state: 'title',
     },
     onYes: {},
     onNo:  {},
 }
+
+player.stats = Object.assign({}, player.base);
 
 function formatTime(time) {
     time += 7*60 + 30;
@@ -42,6 +44,12 @@ function boundStats(stats) {
 function getNextQuestion(player) {
     boundStats(player.stats);
     question = 'Unknown error';
+    if (player.stats.state == 'title') {
+        question = 'Start the game?';
+        player.stats = Object.assign({}, player.base);
+        player.onYes = {state: 'in bed'};
+        player.onNo = {state: 'no game'};
+    }
     if (player.stats.state == 'in bed') {
         if (player.stats.tiredness == 0 || player.stats.time >= 60 + 30) {
             if (player.stats.time >= 60 + 30) {
