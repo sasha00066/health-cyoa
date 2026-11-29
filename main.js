@@ -67,6 +67,12 @@ function getNextQuestion(player) {
         question += makeEnding(player);
         return question;
     }
+    if (player.stats.stress == 100) {
+        question = `What if your effort is not enough? What if you will still fail? Your heart is pouding. ` +
+                   `It's getting hard to breath. You start crying. You have a panic attack.`;
+        question += makeEnding(player);
+        return question;
+    }
     if (player.stats.state == 'in bed') {
         if (player.stats.tiredness == 0 || player.stats.time >= 60 + 30) {
             if (player.stats.time >= 60 + 30) {
