@@ -34,6 +34,7 @@ function boundStats(stats) {
     if (stats.time >= 24 * 60) {
         stats.day += 1;
         stats.tiredness += 8 * 30;
+        stats.state = 'in bed';
     }
     stats.time %= 24 * 60;
     stats.tiredness = Math.max(0, stats.tiredness);
@@ -117,6 +118,20 @@ function getNextQuestion(player) {
         question = 'Have a dinner?';
         player.onYes = {hunger: -35, time: 25, state: 'homework'};
         player.onNo = {state: 'homework'}
+    }
+    if (player.stats.state == 'homework' && player.stats.time >= 16 * 60) {
+        player.stats.state = 'relax';
+        player.stats.skips += 1;
+    }
+    if (player.stats.state == 'homework') {
+        question = `It's ${formatTime(player.stats.time)}. Do homework?`;
+        player.onYes = {time: 120, stress: 15, state: 'relax'};
+        player.onNo = {time: 60, stress: -35};
+    }
+    if (player.stats.state == 'relax') {
+        question = `It's ${formatTime(player.stats.time)}. Go to bed?`;
+        player.onYes = {tiredness: 8 * 60 - (24 * 60 - player.stats.time), time: 24 * 60 - player.stats.time, state: 'in bed'};
+        player.onNo = {time: 60, stress: -35};
     }
     if (player.stats.time == 0 && (player.stats.state == 'in bed' || player.stats.tiredness == 0))
         question = 'You woke up. ' + question;
