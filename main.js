@@ -98,9 +98,21 @@ function getNextQuestion(player) {
         question = 'Go to school?';
         player.onYes = {time: Math.max(25, player.stats.time - 60), state: 'lesson'};
         player.onNo = {skips: 7, state: 'skiped'};
+        if (player.stats.day == 3) {
+            player.onYes.stress = 40 + 5 * player.stats.skips;
+            player.onNo.stress = 100;
+        }
     }
-    if (player.stats.state == 'lesson') {
+    if (player.stats.state == 'lesson' || player.stats.state == 'ending' && player.stats.day == 3) {
+        if (player.stats.day == 3) {
+            question = `You took the exam. But what is the point in taking it? Why do you study? ` +
+                       `What's the point in future? What's the meaning of life?..\n\n`;
+            question += makeEnding(player);
+            return question;
+        }
         question = 'Study in school?';
+        if (player.stats.day == 2)
+            question += ' Toworrow there will be an exam.';
         player.onYes = {
             time: 8 * 60 - 15 - player.stats.time,
             hunger: 40,
