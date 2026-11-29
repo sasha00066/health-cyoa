@@ -42,6 +42,16 @@ function boundStats(stats) {
     stats.stress = Math.max(0, Math.min(100, stats.stress));
 }
 
+function makeEnding(player) {
+    player.onYes = {state: 'title'};
+    player.onNo = {state: 'ending'};
+    if (player.stats.state != 'ending') {
+        return ' Return to title?';
+    } else {
+        return ' In case you changed your mind, return to title?';
+    }
+}
+
 function getNextQuestion(player) {
     boundStats(player.stats);
     question = 'Unknown error';
@@ -50,6 +60,12 @@ function getNextQuestion(player) {
         player.stats = Object.assign({}, player.base);
         player.onYes = {state: 'in bed'};
         player.onNo = {state: 'no game'};
+    }
+    if (player.stats.hunger == 100) {
+        question = 'Your stomach starts to ache. You feel tired. Everything around starts to spin as you lose consciouness. ' +
+                   'You were taken to the hospital due to starvation.';
+        question += makeEnding(player);
+        return question;
     }
     if (player.stats.state == 'in bed') {
         if (player.stats.tiredness == 0 || player.stats.time >= 60 + 30) {
@@ -125,13 +141,18 @@ function getNextQuestion(player) {
     }
     if (player.stats.state == 'homework') {
         question = `It's ${formatTime(player.stats.time)}. Do homework?`;
-        player.onYes = {time: 120, stress: 15, state: 'relax'};
-        player.onNo = {time: 60, stress: -35};
+        player.onYes = {time: 120, stress: 15, hunger: 10, state: 'relax'};
+        player.onNo = {time: 60, hunger: 5, stress: -35};
     }
     if (player.stats.state == 'relax') {
         question = `It's ${formatTime(player.stats.time)}. Go to bed?`;
-        player.onYes = {tiredness: 8 * 60 - (24 * 60 - player.stats.time), time: 24 * 60 - player.stats.time, state: 'in bed'};
-        player.onNo = {time: 60, stress: -35};
+        player.onYes = {
+            tiredness: 8 * 60 - (24 * 60 - player.stats.time),
+            time: 24 * 60 - player.stats.time,
+            hunger: Math.floor((24 * 60 - player.stats.time) / 30),
+            state: 'in bed'
+        };
+        player.onNo = {time: 60, hunger: 5, stress: -35};
     }
     if (player.stats.time == 0 && (player.stats.state == 'in bed' || player.stats.tiredness == 0))
         question = 'You woke up. ' + question;
