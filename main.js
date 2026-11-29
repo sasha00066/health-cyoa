@@ -109,7 +109,7 @@ function getNextQuestion(player) {
         if (player.stats.state == 'lunch games')
             question = 'You decided to play games on your phone under the desk. ' + question;
         player.onYes = {hunger: -35, tiredness: 20, state: 'going home'};
-        player.onNo = {status: 'going home'};
+        player.onNo = {state: 'going home'};
     }
     if (player.stats.state == 'going home') {  //  TODO: implemet outside
         player.stats.state = 'dinner';
