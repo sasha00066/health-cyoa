@@ -81,12 +81,7 @@ function getNextQuestion(player) {
     }
     if (player.stats.state == 'in bed') {
         if (player.stats.tiredness == 0 || player.stats.time >= 60 + 30) {
-            if (player.stats.time >= 60 + 30) {
-                player.stats.state = 'skiped';
-                player.stats.skips += 7;
-            }
-            else
-                player.stats.state = 'breakfast';
+            player.stats.state = 'breakfast';
         } else {
             question = `It's ${formatTime(player.stats.time)}. Sleep 15 minutes more?`;
             player.onYes = {time: 15, tiredness: -15};
@@ -97,19 +92,22 @@ function getNextQuestion(player) {
         if (player.stats.hunger == 0) {
             player.stats.state = 'going to school';
         } else {
+            player.onYes = {time: 20, hunger: -45, state: 'going to school'};
+            player.onNo = {state: 'going to school'};
             question = 'Get a breakfast';
-            if (player.stats.time >= 25) {
+            if (player.stats.time >= 60 + 30) {
+                question = 'You skipped school today. ' + question;
+                player.onYes.state = player.onNo.state = 'skipped';
+            } else if (player.stats.time >= 25) {
                 question += ' but be late to school';
             }
             question += '?';
-            player.onYes = {time: 20, hunger: -45, state: 'going to school'};
-            player.onNo = {state: 'going to school'};
         }
     }
     if (player.stats.state == 'going to school') {
         question = 'Go to school?';
         player.onYes = {time: Math.max(25, player.stats.time - 60), state: 'lesson'};
-        player.onNo = {skips: 7, state: 'skiped'};
+        player.onNo = {state: 'skipped'};
         if (player.stats.day == 3) {
             player.onYes.stress = 40 + 5 * player.stats.skips;
             player.onNo.stress = 100;
@@ -154,8 +152,13 @@ function getNextQuestion(player) {
     if (player.stats.state == 'going home') {  //  TODO: implemet outside
         player.stats.state = 'dinner';
     }
-    if (player.stats.state == 'dinner') {
+    if (player.stats.state == 'dinner' || player.stats.state == 'skipped') {
         question = 'Have a dinner?';
+        if (player.stats.state == 'skipped') {
+            question = `You decided to paly videogames. It's already evening. ` + question;
+            player.stats.time = Math.max(8 * 60 - 15, player.stats.time);
+            player.stats.skips += 7;
+        }
         player.onYes = {hunger: -35, time: 25, state: 'homework'};
         player.onNo = {state: 'homework'}
     }
