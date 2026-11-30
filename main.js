@@ -54,7 +54,9 @@ function makeEnding(player) {
 
 function getNextQuestion(player) {
     boundStats(player.stats);
-    question = 'Unknown error';
+    question = `Error: can't find next question`;
+    player.onYes = {};
+    player.onNo = {};
     if (player.stats.state == 'title') {
         question = 'Start the game?';
         player.stats = Object.assign({}, player.base);
