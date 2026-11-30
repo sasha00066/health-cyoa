@@ -170,12 +170,12 @@ function getNextQuestion(player) {
         player.stats.skips += 1;
     }
     if (player.stats.state == 'homework') {
-        question = `It's ${formatTime(player.stats.time)}. Do homework?`;
+        question = `It's ${formatTime(player.stats.time)}. Do homework? You can play videogames instead.`;
         player.onYes = {time: 120, stress: 15, hunger: 10, state: 'relax'};
         player.onNo = {time: 60, hunger: 5, stress: -15};
     }
     if (player.stats.state == 'relax') {
-        question = `It's ${formatTime(player.stats.time)}. Go to bed?`;
+        question = `It's ${formatTime(player.stats.time)}. Go to bed? You can play videogames instead.`;
         player.onYes = {
             tiredness: 8 * 60 - (24 * 60 - player.stats.time),
             time: 24 * 60 - player.stats.time,
