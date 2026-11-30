@@ -129,6 +129,7 @@ function getNextQuestion(player) {
             time: 8 * 60 - 15 - player.stats.time,
             hunger: 40,
             skips: Math.ceil((player.stats.time - 60) / 60),
+            stress: 30,
             state: 'lunch'
         };
         player.onNo = {state: 'lesson skip'};
@@ -171,7 +172,7 @@ function getNextQuestion(player) {
     if (player.stats.state == 'homework') {
         question = `It's ${formatTime(player.stats.time)}. Do homework?`;
         player.onYes = {time: 120, stress: 15, hunger: 10, state: 'relax'};
-        player.onNo = {time: 60, hunger: 5, stress: -35};
+        player.onNo = {time: 60, hunger: 5, stress: -15};
     }
     if (player.stats.state == 'relax') {
         question = `It's ${formatTime(player.stats.time)}. Go to bed?`;
@@ -181,7 +182,7 @@ function getNextQuestion(player) {
             hunger: Math.floor((24 * 60 - player.stats.time) / 30),
             state: 'in bed'
         };
-        player.onNo = {time: 60, hunger: 5, stress: -35};
+        player.onNo = {time: 60, hunger: 5, stress: -15};
     }
     if (player.stats.time == 0 && (player.stats.state == 'in bed' || player.stats.tiredness == 0))
         question = 'You woke up. ' + question;
